@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACT English Practice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#173c35;font:16px/1.55 system-ui}
+main{max-width:1100px;margin:auto;padding:28px 5%}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #ccd6cc;padding-bottom:18px}
+strong{letter-spacing:.08em;font-size:13px}
+h1,h2{font:normal clamp(32px,5vw,54px) Georgia;margin:28px 0 18px}
+h2{font-size:29px;margin:10px 0 20px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #cad5ce;border-radius:10px;padding:11px 16px;cursor:pointer}
+select{max-width:60%}
+button:hover{border-color:#126855}
+progress{width:100%;accent-color:#16705b;height:10px;margin:12px 0 24px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+article{background:white;border-radius:18px;padding:clamp(20px,3vw,34px);border:1px solid #e1e4dc}
+#story{font:20px/1.85 Georgia}
+mark{background:#ffe699;color:inherit;border-bottom:2px solid #bd8726}
+.option{display:flex;text-align:left;gap:15px;width:100%;margin:9px 0}
+.right,#next{background:#14624e;color:white}
+.wrong{background:#fce1dc;color:#862e20}
+#feedback{margin:18px 0}
+footer{margin-top:18px}
+small{color:#52695f}
+@media(max-width:720px){section{grid-template-columns:1fr}main{padding:18px}#story{font-size:18px}}
+</style>
+<main>
+<header><strong>ACT / ENGLISH</strong><select id="lesson" aria-label="Practice set"></select></header>
+<h1>ACT English Practice</h1>
+<header><span id="position"></span><span id="score"></span></header>
+<progress id="bar"></progress>
+<section>
+<article><strong>PASSAGE</strong><h2 id="title"></h2><div id="story"></div></article>
+<article><strong id="skill"></strong><h3 id="prompt"></h3><div id="choices"></div>
+<div id="feedback" aria-live="polite"></div>
+<footer><small id="best"></small><button id="next" hidden>Next →</button></footer></article>
+</section>
+<p><small>Independent ACT English practice · Original questions · Best scores saved on this device when available</small></p>
+</main>
+<script>
+const sets = [
+ ["The courtyard garden",
+ "Last spring, our school turned an unused courtyard into a garden. The courtyard, once crowded with broken storage bins, |were chosen| because it received sunlight all day. At first, the soil was too hard to dig. |However,| we borrowed tools to break it up. We planted lettuce, beans, and tomatoes| we watered| them each morning. By June, we had enough produce to share with a community pantry. |The pantry’s door was blue.|",
+ [
+ ["Agreement","Which verb agrees with the subject and fits the timeline?",["were chosen","was chosen","have been chosen","are chosen"],1,"Remove the phrase between the commas. The singular subject courtyard takes was in the past tense."],
+ ["Transitions","Which choice introduces a solution?",["However,","Similarly,","To solve this problem,","For instance,"],2,"Borrowing tools directly addresses the problem of hard soil."],
+ ["Sentence boundaries","Which choice joins the two complete thoughts correctly?",["we watered",", we watered",", and we watered","and, we watered"],2,"Both parts have a subject and a verb. Use a comma before and to join them."],
+ ["Purpose","Which detail best explains why the volunteers chose this pantry?",["The pantry’s door was blue.","It was nearby and accepted fresh produce.","We grew three kinds of vegetables.","We carried the bags in pairs."],1,"Distance and donation rules both help explain the choice."]
+ ]],
+ ["Recording the city",
+ "Our class set out to record the sounds of downtown. |Walking toward the station, the bells caught my attention.| I held up my microphone|, but| the wind drowned out the bells. My teacher lent me a foam cover. |Its| soft surface helped reduce the wind noise. When I played the new recording, I could hear each bell |clearly and with clarity|.",
+ [
+ ["Modifiers","Which sentence makes it clear who was walking?",["Walking toward the station, the bells caught my attention.","Walking toward the station, I noticed the bells.","Walking toward the station, the bells rang.","Walking toward the station, there were bells."],1,"Place I immediately after the opening phrase so the listener is doing the walking."],
+ ["Punctuation","Which choice correctly connects the clauses?",[", but","but,"," , however,"," ,"],0,"A comma followed by but joins two complete statements and signals contrast."],
+ ["Possession","Which form shows that the surface belongs to the cover?",["Its","It’s","Its’","It is"],0,"Its shows possession. It’s expands to it is or it has."],
+ ["Concision","Which choice preserves the meaning most concisely?",["clearly and with clarity","in a clear manner","with clarity that was clear","clearly"],3,"Clearly alone describes how well the narrator could hear the bells."]
+ ]],
+ ["A museum after dark",
+ "On Friday evening, the museum opened its doors to our astronomy club. We spent an hour adjusting lenses, checking maps, and |to aim telescopes|. Thick clouds covered the sky. |As a result,| we moved inside for a workshop. Our guide unpacked |three items,| a lamp, a globe, and a small ball. |The workshop lasted an hour.|",
+ [
+ ["Parallel structure","Which choice matches the other activities in the list?",["to aim telescopes","telescopes were aimed","aiming telescopes","we aimed telescopes"],2,"Adjusting, checking, and aiming follow the same grammatical pattern."],
+ ["Transitions","Which transition shows the effect of the cloud cover?",["As a result,","Nevertheless,","For example,","Likewise,"],0,"Clouds prevented viewing the sky, causing the group to move indoors."],
+ ["Lists","Which punctuation introduces the list correctly?",["three items,","three items.","three items","three items:"],3,"The words before the list form a complete sentence. A colon introduces the items."],
+ ["Conclusion","Which ending best shows how the guide used all three objects to teach astronomy?",["The workshop lasted an hour.","Our guide often led workshops.","We packed up the objects before leaving.","She moved the ball between the lamp and the globe to demonstrate a solar eclipse."],3,"The demonstration connects each object to a specific astronomy lesson."]
+ ]]
+];
+const get = id => document.getElementById(id);
+const lesson = get('lesson');
+const next = get('next');
+sets.forEach(([name], i) => lesson.add(new Option(name, i)));
+let questions, queue, index, correct, misses, review, key, best;
+function start(retry = false) {
+  questions = sets[lesson.value][2];
+  queue = retry ? misses : questions.map((_, i) => i);
+  review = retry;
+  misses = [];
+  index = correct = 0;
+  key = 'act-english-' + lesson.value;
+  best = 0;
+  try { best = Number(localStorage.getItem(key)) || 0 } catch {}
+  render();
+}
+function update() {
+  get('score').textContent = correct + ' correct';
+  get('best').textContent = 'Set best · ' + best + '/' + questions.length;
+}
+function render() {
+  const [name, passage] = sets[lesson.value];
+  const current = queue[index];
+  const [skill, prompt, answers, solution, reason] = questions[current];
+  get('position').textContent = (review ? 'Review ' : 'Question ') + (index+1) + ' of ' + queue.length;
+  get('bar').max = queue.length;
+  get('bar').value = index;
+  get('title').textContent = name;
+  get('story').innerHTML = passage.split('|').map((part,i) =>
+    i === current*2+1 ? '<mark>'+part+'</mark>' : part).join('');
+  get('skill').textContent = skill.toUpperCase();
+  get('prompt').textContent = prompt;
+  get('feedback').textContent = '';
+  next.hidden = true;
+  const choices = get('choices');
+  choices.replaceChildren();
+  update();
+  answers.forEach((answer,i) => {
+    const button = document.createElement('button');
+    button.className = 'option';
+    button.textContent = 'ABCD'[i] + '.  ' + answer;
+    choices.append(button);
+    button.onclick = () => {
+      for (const option of choices.children) option.disabled = true;
+      choices.children[solution].classList.add('right');
+      if (i === solution) correct++;
+      else {
+        misses.push(current);
+        button.classList.add('wrong');
+      }
+      get('bar').value = index+1;
+      const done = index+1 === queue.length;
+      if (done && !review) {
+        best = Math.max(best, correct);
+        try { localStorage.setItem(key, best) } catch {}
+      }
+      update();
+      get('feedback').textContent = (i === solution ? 'Correct! ' : 'Answer ' + 'ABCD'[solution] + '. ') + reason +
+        (done ? ' Score: ' + correct + '/' + queue.length + '.' : '');
+      next.hidden = false;
+      next.textContent = !done ? 'Next →' : misses.length ? 'Retry missed' :
+        lesson.selectedIndex === sets.length-1 ? 'Back to first set' : 'Next set →';
+      next.onclick = () => {
+        if (!done) {
+          index++;
+          render();
+        } else if (misses.length) start(true);
+        else {
+          lesson.selectedIndex = (lesson.selectedIndex+1) % sets.length;
+          start();
+        }
+        get('story').scrollIntoView({block:'nearest'});
+      };
+    };
+  });
+}
+lesson.onchange = () => start();
+start();
+</script>
+</html>
