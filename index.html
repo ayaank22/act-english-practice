@@ -19,7 +19,11 @@ progress{width:100%;accent-color:#16705b;height:10px;margin:12px 0 24px}
 section{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 article{background:white;border-radius:18px;padding:clamp(20px,3vw,34px);border:1px solid #e1e4dc}
 #story{font:20px/1.65 Georgia;overflow-wrap:anywhere}
-nav{display:flex;gap:6px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+details{margin-top:24px;font:16px/1.8 system-ui;background:#edf5ef;padding:14px;border-radius:12px}
+summary{cursor:pointer;font-weight:600}
+svg{display:block;width:100%}
+article{min-width:0}
 nav a{color:inherit;text-decoration:none;padding:8px 14px;border-radius:9px;font-weight:600}
 nav a[aria-current]{background:#14624e;color:white}
 table{width:100%;font:15px/1.5 system-ui;border-collapse:collapse;margin:18px 0}
@@ -37,7 +41,7 @@ small{color:#52695f}
 @media(max-width:720px){section{grid-template-columns:1fr}main{padding:18px}#story{font-size:18px}}
 </style>
 <main>
-<header><nav aria-label="Subject"><a href="#english">English</a><a href="#math">Math</a><a href="#science">Science</a></nav><select id="lesson" aria-label="Practice set"></select></header>
+<header><nav aria-label="Subject"><a href="#english">English</a><a href="#math">Math</a><a href="#science">Science</a><a href="#chemistry">AP Chemistry</a></nav><select id="lesson" aria-label="Practice set"></select></header>
 <h1 id="heading">ACT Practice</h1>
 <header><span id="position"></span><span id="score"></span></header>
 <progress id="bar"></progress>
@@ -47,7 +51,7 @@ small{color:#52695f}
 <div id="feedback" aria-live="polite"></div>
 <footer><small id="best"></small><button id="next" hidden>Next →</button></footer></article>
 </section>
-<p><small>Independent ACT practice · Original questions · Best scores saved on this device when available</small></p>
+<p><small>Independent ACT and AP practice · Original questions · Best scores saved on this device when available</small></p>
 </main>
 <script>
 const english = [
@@ -190,7 +194,95 @@ const science = [
    ["Testing models","Which change would make the two predictions for ridge direction identical?",["Double the wind speed.","Turn the current east while wind still blows east.","Reverse the current from north to south.","Reduce the water speed by half."],1,"When both flows point east, both models predict north–south ridges. Changing speed alone leaves the two directions perpendicular."]
  ]]
 ];
-const subjects = {english, math, science};
+const profiles = {
+  single: '<svg viewBox="0 0 310 155" role="img" aria-label="Reactants 40, peak 100, products 10 kJ per mole"><path d="M10 105H60 C110 105 105 30 150 30 S195 135 245 135 H300" stroke="#126855" stroke-width="4" fill="none"/><g font-size="15"><text x="10" y="94">R 40</text><text x="125" y="20">100</text><text x="245" y="124">P 10</text></g></svg>',
+  double: '<svg viewBox="0 0 310 160" role="img" aria-label="Energy levels 20, 80, 50, 95, 10 kJ per mole"><path d="M5 120H30 C55 120 50 45 85 45 S110 85 150 85 S175 25 210 25 S250 135 275 135 H305" stroke="#126855" stroke-width="4" fill="none"/><g font-size="15"><text x="5" y="110">20</text><text x="75" y="35">80</text><text x="140" y="75">50</text><text x="200" y="17">95</text><text x="275" y="125">10</text></g></svg>'
+};
+const energyCaption = '<small>Energy (kJ/mol) ↑ · Reaction progress →</small>';
+const units = [
+ ["5 · Chemical kinetics","Rate = k[A]ᵐ[B]ⁿ<br>First order only: t½ = 0.693/k<br>ln([A]ₜ/[A]₀) = −kt (first order)",[
+ ["5.1 Reaction rates","2A → B. In 10 s, [A] falls from 0.80 to 0.50 M.","What is the average rate of formation of B?",["0.030 M/s","0.015 M/s","0.060 M/s","0.30 M/s"],1,"A disappears at 0.30/10 = 0.030 M/s. Two A produce one B, so divide by two."],
+ ["5.2 Rate laws",table([["[A] (M)","[B] (M)","Rate (M/s)"],[0.1,0.1,2],[0.2,0.1,8],[0.2,0.2,16]]),"Which rate law fits the initial rates?",["k[A][B]","k[A][B]²","k[A]²[B]","k[A]²"],2,"Doubling A alone quadruples the rate. Doubling B alone doubles it. The orders are 2 and 1."],
+ ["5.3 Concentration over time","A first-order reaction has k = 0.0693 min⁻¹ and [A]₀ = 0.80 M.","What is [A] after 30 min?",["0.10 M","0.20 M","0.40 M","0.05 M"],0,"The half-life is 10 min. Three halvings give 0.80 → 0.40 → 0.20 → 0.10 M."],
+ ["5.4 Elementary reactions","A + B → C is a single elementary step.","Which rate law follows from this step?",["k[A]²","k[C]","k[A + B]","k[A][B]"],3,"One A and one B participate in each elementary event. Their coefficients supply the exponents for this step."],
+ ["5.5 Collision theory","A gas mixture is heated at constant volume.","Why does a larger fraction of collisions lead to reaction?",["The barrier disappears.","More collisions have enough energy to cross the barrier.","Every collision has the right orientation.","All molecules gain identical energies."],1,"Higher temperature raises the fraction of collisions with energy at least equal to the activation energy."],
+ ["5.6 Reaction energy diagrams",profiles.single+energyCaption,"What is the reverse activation energy?",["30 kJ/mol","60 kJ/mol","90 kJ/mol","100 kJ/mol"],2,"The reverse reaction starts at 10 and climbs to 100. The barrier is 100 − 10 = 90 kJ/mol."],
+ ["5.7 Mechanisms","Step 1: A + B → X<br>Step 2: X + C → D + B","Which species is an intermediate?",["X","B","C","D"],0,"X forms in step 1 and is consumed in step 2. B is consumed first and regenerated later, making it a catalyst."],
+ ["5.8 Mechanisms and rate laws","Slow: NO₂ + NO₂ → NO₃ + NO<br>Fast: NO₃ + CO → NO₂ + CO₂","Which rate law follows if the first step controls the rate?",["k[NO₂][CO]","k[NO₃][CO]","k[NO₂]","k[NO₂]²"],3,"The slow elementary step requires two NO₂ molecules. CO enters only the fast second step."],
+ ["5.9 Pre-equilibrium","Fast equilibrium: A + B ⇌ X, K = [X]/([A][B])<br>Slow: X + A → P","After eliminating X, what is the rate?",["kK[A][B]","kK[A]²[B]","k[A]/K","kK[B]²"],1,"Substitute [X] = K[A][B] into k[X][A]. The extra A in the slow step raises its exponent to two."],
+ ["5.10 Multistep diagrams",profiles.double+energyCaption,"Which forward step has the larger activation barrier?",["Step 2, 95","Step 2, 75","Step 1, 60","Step 1, 80"],2,"Measure each climb from the preceding minimum. The barriers are 80 − 20 = 60 and 95 − 50 = 45 kJ/mol."],
+ ["5.11 Catalysts","A catalyst is added to a reversible system at fixed temperature.","What changes?",["Equilibrium is reached faster with the same K.","K increases.","Only the forward reaction speeds up.","ΔH becomes more negative."],0,"A catalyst provides a faster pathway in both directions. The energy difference between endpoints and K stay fixed."]
+ ]],
+ ["6 · Thermochemistry","q = mcΔT<br>ΔT = Tfinal − Tinitial<br>ΔH°rxn = Σ nΔH°f(products) − Σ nΔH°f(reactants)<br>ΔH ≈ Σ bonds broken − Σ bonds formed",[
+ ["6.1 Heat flow","In an insulated cup, a reaction cools the surrounding solution from 24°C to 19°C.","Which description fits the reaction?",["Exothermic, ΔH positive","Exothermic, ΔH negative","Endothermic, ΔH negative","Endothermic, ΔH positive"],3,"The solution loses heat to the reaction. At constant pressure the reaction absorbs heat, so ΔH is positive."],
+ ["6.2 Energy diagrams",profiles.single+energyCaption,"What is ΔH for the forward process?",["−30 kJ/mol","+30 kJ/mol","−90 kJ/mol","+60 kJ/mol"],0,"Subtract the reactant level from the product level. 10 − 40 = −30 kJ/mol."],
+ ["6.3 Thermal equilibrium","Mix 100 g of water at 20°C with 300 g at 60°C. Ignore losses.","What is the final temperature?",["30°C","40°C","50°C","55°C"],2,"The heat capacities per gram match. The weighted mean is (100 × 20 + 300 × 60)/400 = 50°C."],
+ ["6.4 Calorimetry","50.0 g of water warms by 4.00°C. Its specific heat is 4.18 J/(g·°C).","How much heat does the water absorb?",["209 J","836 J","3,344 J","52.3 J"],1,"Multiply mass, specific heat, and temperature change. 50.0 × 4.18 × 4.00 = 836 J."],
+ ["6.5 Phase changes","Ice melts at 0°C and 1 atm while heating continues.","Why does the temperature remain constant during melting?",["Heat leaves the ice.","All molecular motion stops.","The heat capacity is zero.","Energy goes into disrupting intermolecular attractions."],3,"Melting raises potential energy as molecules rearrange. Average kinetic energy stays constant during the transition."],
+ ["6.6 Enthalpy of reaction","2H₂ + O₂ → 2H₂O(l), ΔH = −572 kJ for the equation as written.","What is ΔH when 0.50 mol of liquid water forms?",["−286 kJ","−572 kJ","−143 kJ","+143 kJ"],2,"The reaction produces 2 mol per −572 kJ. Multiply by 0.50/2 to obtain −143 kJ."],
+ ["6.7 Bond energies","H₂ + Cl₂ → 2HCl. Bond energies in kJ/mol: H–H 436, Cl–Cl 243, H–Cl 431.","Estimate ΔH for the reaction as written.",["−183 kJ","+183 kJ","+248 kJ","−431 kJ"],0,"Breaking bonds requires 436 + 243 = 679 kJ. Forming two H–Cl bonds releases 862 kJ. The net is −183 kJ."],
+ ["6.8 Formation enthalpies","CO(g) + ½O₂(g) → CO₂(g). Standard formation enthalpies in kJ/mol: CO −111, CO₂ −394, O₂ 0.","What is ΔH° per mole of CO consumed?",["−505 kJ/mol","−283 kJ/mol","+283 kJ/mol","+505 kJ/mol"],1,"Products minus reactants gives −394 − (−111 + 0) = −283 kJ/mol."],
+ ["6.9 Hess’s law","A → B, ΔH = +40 kJ<br>C → B, ΔH = −15 kJ","Find ΔH for A → C.",["−55 kJ","+25 kJ","−25 kJ","+55 kJ"],3,"Reverse C → B to get B → C and change its sign to +15. Adding the steps cancels B and gives +55 kJ."]
+ ]],
+ ["7 · Chemical equilibrium","aA + bB ⇌ cC + dD<br>Kc = [C]ᶜ[D]ᵈ / ([A]ᵃ[B]ᵇ)<br>Use equilibrium concentrations for K and current concentrations for Q. Omit pure liquids and solids.",[
+ ["7.1 Dynamic equilibrium","A closed system has reached equilibrium at constant temperature.","What must be true?",["Reactant and product concentrations match.","Both reactions stop.","Forward and reverse rates match.","K equals one."],2,"Equal rates keep concentrations steady even as molecules continue to react."],
+ ["7.2 Reversible reactions","A ⇌ B has a finite positive K. A vessel initially contains only B.","Which net change occurs first?",["B converts to A.","A converts to B.","Neither species changes.","Both rates are zero."],0,"Only B is available initially, so the reverse reaction produces A."],
+ ["7.3 Reaction quotient","N₂(g) + 3H₂(g) ⇌ 2NH₃(g)","Which expression gives Qc?",["[NH₃]/([N₂][H₂])","[N₂][H₂]³/[NH₃]²","2[NH₃]/(3[N₂][H₂])","[NH₃]²/([N₂][H₂]³)"],3,"Products go in the numerator. Each coefficient becomes an exponent on the corresponding concentration."],
+ ["7.4 Calculating K","A ⇌ 2B. At equilibrium [A] = 0.20 M and [B] = 0.40 M.","What is Kc?",["2.0","0.80","1.25","0.40"],1,"Kc = [B]²/[A] = 0.16/0.20 = 0.80."],
+ ["7.5 Magnitude of K","A ⇌ B has Kc = 10⁻⁶.","Which statement is supported?",["The reaction is slow.","Only B remains.","A predominates at equilibrium.","Equal amounts are present."],2,"[B]/[A] is one millionth at equilibrium. K describes composition and gives no rate information."],
+ ["7.6 Manipulating K","A ⇌ B has K = 4 at a fixed temperature.","What is K for 2B ⇌ 2A?",["1/16","1/8","8","16"],0,"Reverse the equation to take the reciprocal, then double the coefficients to square it. (1/4)² = 1/16."],
+ ["7.7 ICE tables","A ⇌ 2B at constant volume."+table([["M","A","B"],["Initial","0.60","0"],["Change","−x","+2x"],["Equilibrium","?","0.40"]]),"What is the equilibrium concentration of A?",["0.10 M","0.20 M","0.30 M","0.40 M"],3,"Since 2x = 0.40, x = 0.20. Subtract 0.20 from 0.60 to get 0.40 M."],
+ ["7.8 Particle diagrams","A ⇌ B at equilibrium. Each symbol represents the same amount in one vessel.<p>● A &nbsp; ○ B</p><div style='border:2px solid;padding:14px;letter-spacing:5px'>● ○ ○ ○<br>○ ○ ● ○</div>","What is Kc?",["1/3","3","4","6"],1,"Count six B and two A. Since both share a volume, [B]/[A] = 6/2 = 3."],
+ ["7.9 Le Châtelier’s principle","N₂(g) + 3H₂(g) ⇌ 2NH₃(g). The vessel volume is halved at constant temperature.","Which way does equilibrium shift?",["Toward NH₃","Toward N₂","No shift","K doubles"],0,"Compression favors the side with fewer gas molecules. Two product molecules replace four reactant molecules."],
+ ["7.10 Predicting shifts","At the current temperature Q = 12 and K = 3.","What happens as equilibrium is restored?",["Q rises to 15.","K rises to 12.","Net reaction proceeds toward reactants.","Net reaction proceeds toward products."],2,"Q exceeds K. Consuming products and forming reactants decreases Q toward 3."],
+ ["7.11 Solubility","AgCl(s) ⇌ Ag⁺ + Cl⁻. Ksp = 1.6 × 10⁻¹⁰. Assume ideal dilute behavior.","What is the molar solubility in pure water?",["1.6 × 10⁻¹⁰ M","1.3 × 10⁻⁵ M","8.0 × 10⁻¹¹ M","4.0 × 10⁻⁵ M"],1,"The ions form in equal amounts. Set s² = Ksp and take the square root."],
+ ["7.12 Common ions","AgCl(s) is added to 0.010 M NaCl. Ksp = 1.6 × 10⁻¹⁰. Ignore complex ions.","Estimate the equilibrium [Ag⁺].",["1.6 × 10⁻¹² M","1.3 × 10⁻⁵ M","0.010 M","1.6 × 10⁻⁸ M"],3,"The added chloride dominates [Cl⁻]. Divide Ksp by 0.010 to obtain 1.6 × 10⁻⁸ M."]
+ ]],
+ ["8 · Acids and bases","pH = −log₁₀[H₃O⁺]<br>pOH = −log₁₀[OH⁻]<br>pH + pOH = 14.00 at 25°C<br>pKₐ = −log₁₀ Kₐ<br>pH = pKₐ + log₁₀([A⁻]/[HA])<br>Assume dilute solutions at 25°C.",[
+ ["8.1 Proton transfer","NH₃ + H₂O ⇌ NH₄⁺ + OH⁻","Which species accepts a proton in the forward reaction?",["NH₃","H₂O","NH₄⁺","OH⁻"],0,"NH₃ gains H⁺ to form NH₄⁺, so it acts as the base."],
+ ["8.1 Conjugate pairs","H₂PO₄⁻ can donate or accept a proton.","What is its conjugate base?",["H₃PO₄","PO₄³⁻","HPO₄²⁻","H₃O⁺"],2,"Remove one H⁺. The ion loses one hydrogen and becomes one charge more negative."],
+ ["8.2 Strong acids","A solution contains 0.0010 M HCl.","What is its pH?",["1.00","3.00","11.00","0.0010"],1,"HCl dissociates essentially completely. −log₁₀(10⁻³) = 3.00."],
+ ["8.2 Strong bases","A 0.0050 M solution of Ba(OH)₂ dissociates completely.","What is its pH?",["2.00","2.30","11.70","12.00"],3,"Two hydroxides per formula unit give [OH⁻] = 0.010 M. The pOH is 2.00, so pH is 12.00."],
+ ["8.3 Weak acids","For 0.10 M HA, Kₐ = 1.0 × 10⁻⁵.","Estimate [H₃O⁺].",["10⁻⁵ M","10⁻² M","10⁻³ M","10⁻⁶ M"],2,"For small ionization, x² ≈ Kₐ × 0.10 = 10⁻⁶. Thus x ≈ 10⁻³ M, only 1% of the starting acid."],
+ ["8.3 Weak bases","A 0.10 M weak base B has Kᵦ = 1.0 × 10⁻⁷.","Estimate the pH.",["10","4","7","11"],0,"[OH⁻] ≈ √(0.10 × 10⁻⁷) = 10⁻⁴ M. The pOH is 4, giving pH 10."],
+ ["8.4 Neutralization","Add 15 mmol NaOH to 40 mmol of weak acid HA.","What remains after neutralization?",["40 mmol HA only","25 mmol OH⁻","15 mmol HA and 25 mmol A⁻","25 mmol HA and 15 mmol A⁻"],3,"Each OH⁻ consumes one HA and makes one A⁻. Subtract 15 from 40 and retain the 15 mmol of product."],
+ ["8.4 Buffer formation","Each mixture is diluted to 100 mL. HA is a weak acid.","Which mixture produces a buffer?",["10 mmol HCl + 5 mmol NaOH","10 mmol HA + 5 mmol NaOH","10 mmol HA + 10 mmol NaOH","10 mmol HA + 15 mmol NaOH"],1,"Partial neutralization leaves 5 mmol each of HA and A⁻. A buffer requires appreciable amounts of both."],
+ ["8.5 Titration volume","25.0 mL of 0.120 M monoprotic acid is titrated with 0.100 M NaOH.","What volume reaches equivalence?",["30.0 mL","20.8 mL","25.0 mL","12.5 mL"],0,"The acid supplies 3.00 mmol. Divide by 0.100 mmol/mL to get 30.0 mL of base."],
+ ["8.5 Equivalence point","A weak monoprotic acid is titrated with a strong base.","Why is the equivalence-point pH above 7?",["Excess strong base remains.","The acid is stronger than water.","The conjugate base reacts with water to produce OH⁻.","The indicator produces OH⁻."],2,"At equivalence, A⁻ is present and reacts according to A⁻ + H₂O ⇌ HA + OH⁻."],
+ ["8.6 Oxyacid structure","Compare HClO and HClO₂ in water.","Which conclusion is best supported?",["HClO is stronger because it is lighter.","HClO₂ is stronger because the extra oxygen stabilizes its conjugate base.","They are equal because each has one H.","HClO is stronger because it has fewer bonds."],1,"The extra oxygen withdraws electron density and allows charge delocalization in ClO₂⁻, favoring proton loss."],
+ ["8.6 Bond strength","Compare HF and HCl in water.","Why does HCl ionize more extensively?",["HF has no polar bond.","HCl contains more hydrogen.","F is less electronegative than Cl.","The H–Cl bond is weaker than H–F."],3,"The longer H–Cl bond breaks more readily. The strong H–F bond limits proton transfer from HF."],
+ ["8.7 pH and pKₐ","A weak acid has pKₐ = 4.0. Its solution is buffered at pH 5.0.","What is [A⁻]/[HA]?",["0.1","1","10","100"],2,"The pH exceeds pKₐ by one, so the ratio is 10¹ = 10."],
+ ["8.7 Half-equivalence","A weak acid titration reaches equivalence at 36 mL. At 18 mL the pH is 4.70.","Estimate pKₐ.",["4.70","2.35","7.00","9.30"],0,"At half-equivalence the conjugate forms have equal amounts, so the log term is zero."],
+ ["8.8 Adding acid","A buffer contains CH₃COOH and CH₃COO⁻.","Which species consumes most added H₃O⁺?",["Na⁺","CH₃COOH","H₂O","CH₃COO⁻"],3,"Acetate accepts a proton to form acetic acid, limiting the pH drop."],
+ ["8.8 Adding base","A buffer contains NH₃ and NH₄⁺. A small amount of NaOH is added.","How do the amounts change?",["Both increase.","NH₄⁺ decreases and NH₃ increases.","NH₃ decreases and NH₄⁺ increases.","Both decrease."],1,"NH₄⁺ donates a proton to OH⁻, producing NH₃ and water."],
+ ["8.9 Buffer pH","pKₐ = 4.76, [A⁻] = 0.20 M and [HA] = 0.10 M. Use log₁₀2 ≈ 0.30.","What is the pH?",["5.06","4.46","4.76","6.76"],0,"Use 4.76 + log₁₀(0.20/0.10) = 4.76 + 0.30."],
+ ["8.9 Buffer design","A target pH is 6.20. The acid has pKₐ = 6.50. Use 10⁻⁰·³ ≈ 0.50.","Which A⁻ to HA mole ratio is needed?",["2:1","1:1","1:2","10:1"],2,"Subtract pKₐ from pH to obtain −0.30. The ratio is 10 raised to this power, approximately 0.50."],
+ ["8.10 Buffer capacity","Equal volumes contain the same HA/A⁻ pair. Each choice lists [HA] and [A⁻] in M.","Which resists both acid and base additions most strongly?",["0.01 and 0.01","0.50 and 0.50","0.05 and 0.05","0.10 and 0.10"],1,"All ratios are equal. The most concentrated pair supplies the most moles of both neutralizing components."],
+ ["8.10 Dilution","Compare 100 mL of buffer with 100 mL of a tenfold dilution of that buffer.","How does the dilute sample compare?",["Higher pH and higher capacity","Lower pH and equal capacity","Same pH and higher capacity","Nearly equal pH and lower capacity"],3,"Dilution preserves the concentration ratio but reduces the moles of both components in a fixed volume."],
+ ["8.11 Carbonate solubility","CaCO₃(s) ⇌ Ca²⁺ + CO₃²⁻","Why does lowering pH increase solubility?",["H⁺ consumes CO₃²⁻ to form HCO₃⁻.","H⁺ raises Ksp at fixed temperature.","H⁺ supplies Ca²⁺.","Acid increases free carbonate."],0,"Protonation removes free carbonate. More solid dissolves as the ion product returns toward Ksp."],
+ ["8.11 Hydroxide solubility","M(OH)₂(s) ⇌ M²⁺ + 2OH⁻. Ksp = 10⁻¹². A buffer maintains pH 10.","What is [M²⁺] at saturation?",["10⁻² M","10⁻⁸ M","10⁻⁴ M","10⁻¹⁰ M"],2,"pOH = 4, so [OH⁻] = 10⁻⁴ M. Divide 10⁻¹² by (10⁻⁴)² to obtain 10⁻⁴ M."]
+ ]],
+ ["9 · Thermodynamics and electrochemistry","ΔG = ΔH − TΔS<br>ΔG° = −RT ln K<br>E°cell = E°cathode − E°anode (reduction potentials)<br>ΔG° = −nFE°cell<br>E = E° − (RT/nF) ln Q<br>Charge = It · F ≈ 96,485 C/mol e⁻<br>R = 8.314 J/(mol·K) · Use kelvin.",[
+ ["9.1 Entropy","Consider one mole of water at its boiling point.","Which change increases the entropy of the water?",["Condensing vapor","Vaporizing liquid","Freezing liquid","Compressing ideal vapor isothermally"],1,"Gas molecules can occupy many more spatial arrangements than molecules in liquid water."],
+ ["9.2 Entropy change","A + 2B → C. Standard molar entropies in J/(mol·K): A = 100, B = 50, C = 160.","Find ΔS° per mole of reaction.",["+10 J/(mol·K)","+40 J/(mol·K)","−10 J/(mol·K)","−40 J/(mol·K)"],3,"Weight each entropy by its coefficient. 160 − (100 + 2 × 50) = −40 J/(mol·K)."],
+ ["9.3 Gibbs free energy","ΔH = +30 kJ/mol, ΔS = +120 J/(mol·K), T = 300 K.","Calculate ΔG.",["−6 kJ/mol","+6 kJ/mol","+66 kJ/mol","−36 kJ/mol"],0,"Convert entropy to 0.120 kJ/(mol·K). Then ΔG = 30 − 300 × 0.120 = −6 kJ/mol."],
+ ["9.4 Kinetic control","A reaction with negative ΔG proceeds extremely slowly at room temperature.","Which explanation fits?",["The equilibrium constant must be zero.","ΔG sets the rate directly.","A high activation barrier limits the rate.","The process must absorb heat."],2,"ΔG indicates the favorable direction. A large activation barrier can still make successful events rare."],
+ ["9.5 Equilibrium and free energy","At 298 K, a reaction has K = 100.","What is its approximate ΔG°?",["+11.4 kJ/mol","−11.4 kJ/mol","0 kJ/mol","−248 kJ/mol"],1,"−8.314 × 298 × ln(100) ≈ −11,410 J/mol. Divide by 1,000 for kJ/mol."],
+ ["9.6 Dissolution","A salt dissolves spontaneously in an unsaturated solution while absorbing heat at constant T and P.","What must be true for this change?",["TΔS exceeds ΔH.","ΔS is negative.","ΔG is positive.","ΔH equals zero."],0,"For ΔG to be negative with positive ΔH, the positive entropy term TΔS must be larger than ΔH."],
+ ["9.7 Coupled reactions","Two reactions are coupled in a 1:1 ratio. Their ΔG values are +18 and −31 kJ for the amounts shown.","What is the overall result?",["+49 kJ, unfavorable","+13 kJ, unfavorable","−49 kJ, favorable","−13 kJ, favorable"],3,"Add the free energies for the coupled changes. +18 − 31 = −13 kJ, so the combined process is favorable."],
+ ["9.8 Electrochemical cells","Compare operating galvanic and electrolytic cells.","What is true for both?",["The anode is negative.","The cell generates electrical energy.","Oxidation occurs at the anode.","Reduction occurs at the anode."],2,"Anodes are defined by oxidation and cathodes by reduction. Electrode signs differ between these cell types."],
+ ["9.9 Cell potential","Standard reduction potentials: Cu²⁺/Cu = +0.34 V and Zn²⁺/Zn = −0.76 V. Zinc is oxidized.","Which pair describes the standard cell?",["−0.42 V, positive ΔG°","+1.10 V, negative ΔG°","−1.10 V, negative ΔG°","+0.42 V, positive ΔG°"],1,"Subtract the anode reduction potential from the cathode value. 0.34 − (−0.76) = 1.10 V. The minus sign in ΔG° = −nFE° gives negative ΔG°."],
+ ["9.10 Nonstandard conditions","At 25°C a cell has E° = 1.10 V, n = 2 and Q = 100. Use E = E° − (0.0592 V/n) log₁₀Q.","What is E?",["1.16 V","1.10 V","0.98 V","1.04 V"],3,"log₁₀(100) = 2. Subtract (0.0592/2) × 2 from 1.10 V to obtain 1.0408 V."],
+ ["9.11 Faraday’s law","Cu²⁺ + 2e⁻ → Cu. A current of 1.93 A flows for 1,000 s with 100% current efficiency. Cu = 63.55 g/mol.","What mass of copper is deposited?",["0.636 g","1.27 g","0.318 g","6.36 g"],0,"1,930 C corresponds to 0.0200 mol electrons. Divide by two to get 0.0100 mol Cu and multiply by 63.55 g/mol."]
+ ]]
+];
+const chemistry = units.map(([name, formulas, items]) => {
+  const contexts = items.map(item => item[1] + '<details><summary>Formula reference</summary>' + formulas + '</details>');
+  const quiz = items.map(([topic, context, prompt, options, answer, explanation]) =>
+    [topic, prompt, options, answer, explanation]);
+  return [name, contexts, quiz];
+});
+const subjects = {english, math, science, chemistry};
 let subject, sets;
 const lesson = get('lesson');
 const next = get('next');
@@ -201,10 +293,11 @@ function selectSubject() {
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + subject) {
       link.setAttribute('aria-current','page');
-      document.title = get('heading').textContent = 'ACT ' + link.textContent + ' Practice';
+      const prefix = subject === 'chemistry' ? '' : 'ACT ';
+      document.title = get('heading').textContent = prefix + link.textContent + ' Practice';
     } else link.removeAttribute('aria-current');
   }
-  get('context').textContent = {english:'PASSAGE', math:'PROBLEM', science:'STUDY'}[subject];
+  get('context').textContent = {english:'PASSAGE', math:'PROBLEM', science:'STUDY', chemistry:'UNIT'}[subject];
   lesson.replaceChildren();
   sets.forEach(([name], i) => lesson.add(new Option(name, i)));
   start();
