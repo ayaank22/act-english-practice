@@ -39,10 +39,25 @@ mark{background:#ffe699;color:inherit;border-bottom:2px solid #bd8726}
 footer{margin-top:18px}
 small{color:#52695f}
 @media(max-width:720px){section{grid-template-columns:1fr}main{padding:18px}#story{font-size:18px}}
+[hidden]{display:none!important}
+#guide{max-width:790px;margin:auto;font-size:17px;line-height:1.72}
+#guide h2{font-size:clamp(28px,4vw,40px)}
+#guide h3{margin:26px 0 6px}
+#guide li{margin-bottom:10px}
+#guide svg{max-width:440px;margin:auto}
+#guide table{font-size:clamp(12px,2vw,16px);overflow-wrap:anywhere}
+.lessonBar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
+.lessonBar select{max-width:100%;min-width:0}
+.lead{font:italic 22px/1.4 Georgia;color:#14624e}
+.equation{background:#fff6d8;border-left:4px solid #dea945;padding:16px;overflow-wrap:anywhere}
+main a{color:#125e51;text-underline-offset:4px}
+#studyLink{display:inline-block;margin-bottom:18px;font-weight:600}
 </style>
 <main>
 <header><nav aria-label="Subject"><a href="#english">English</a><a href="#math">Math</a><a href="#science">Science</a><a href="#chemistry">AP Chemistry</a></nav><select id="lesson" aria-label="Practice set"></select></header>
 <h1 id="heading">ACT Practice</h1>
+<a hidden id="studyLink" href="#kinetics-5.1">Study Unit 5 · 11 lessons and worked examples →</a>
+<div hidden id="guide"></div>
 <header><span id="position"></span><span id="score"></span></header>
 <progress id="bar"></progress>
 <section>
@@ -282,13 +297,162 @@ const chemistry = units.map(([name, formulas, items]) => {
     [topic, prompt, options, answer, explanation]);
   return [name, contexts, quiz];
 });
+const kinetics = [
+  ["Reaction rates", "How can two substances in the same reaction disappear at different rates?",
+  `<p>A rate measures change per unit time. Square brackets mean molar concentration, so [A] is moles of A per liter. A falling reactant concentration gives a negative slope. We put a minus sign in front of that slope to report a positive disappearance rate.</p>
+  <h3>Read the slope</h3>
+  <p>On a concentration versus time graph, draw a line through two measurements for the average rate over that interval. For the instantaneous rate, use the slope of a tangent at one time. The initial rate is the tangent slope at time zero. A curve that flattens shows the magnitude of the rate falling.</p>
+  <div class="equation">aA → bB<br>Average reaction rate = −Δ[A]/(aΔt) = Δ[B]/(bΔt)</div>
+  <p>At constant volume, divide each species’ rate by its coefficient to count the same number of reaction events. If two A molecules make one B, A disappears twice as fast as B appears.</p>
+  <h3>Work through the data</h3>
+  <p>For 2N₂O₅ → 4NO₂ + O₂, the measured concentrations are in mol/L.</p>
+  ${table([["Time (s)","[N₂O₅]","[NO₂]","[O₂]"],[0,"0.100","0.000","0.000"],[20,"0.080","0.040","0.010"],[40,"0.066","0.068","0.017"]])}
+  <p>In the first 20 s, N₂O₅ disappears at (0.100 − 0.080)/20 = 0.0010 M/s. Divide by 2 for a reaction rate of 0.00050 M/s. Check with NO₂ by dividing 0.040 by 20 s and then by 4. Both give the same answer.</p>`,
+  "What is the average reaction rate from 20 to 40 s?", "Use oxygen because its coefficient is 1. (0.017 − 0.010)/20 = 0.00035 M/s. Less oxygen formed during the second interval, so the average rate fell."],
+  ["Rate laws","If you double a reactant concentration, will the rate double?",
+  `<p>A rate law describes how concentrations affect the instantaneous rate under fixed conditions. The constant k depends on temperature and the reaction pathway. At a fixed temperature with the same catalyst, changing concentration changes the concentration terms while k stays the same.</p>
+  <div class="equation">Rate = k[A]ᵐ[B]ⁿ<br>Overall order = m + n</div>
+  <p>When only [A] doubles, the rate changes by 2ᵐ. An unchanged rate implies zero order in A. A doubled rate implies first order, and a quadrupled rate implies second order. For an overall reaction, determine these powers from evidence. Stoichiometric coefficients alone tell you how much reacts.</p>
+  <h3>Isolate one variable at a time</h3>
+  ${table([["Trial","[A] (M)","[B] (M)","Rate (M/s)"],[1,"0.10","0.20","0.0040"],[2,"0.20","0.20","0.0080"],[3,"0.20","0.40","0.0320"]])}
+  <ol><li>Compare trials 1 and 2. B is fixed. A doubles and rate doubles, so m = 1.</li><li>Compare trials 2 and 3. A is fixed. B doubles and rate quadruples, so n = 2.</li><li>Use trial 1. k = 0.0040/(0.10 × 0.20²) = 1.0 M⁻² s⁻¹.</li></ol>
+  <p>Check the units. The concentration terms contribute M³. Multiplication by M⁻² s⁻¹ restores M/s. In general, for overall order p and time in seconds, k has units M raised to (1 − p), per second.</p>`,
+  "What if [A] triples and [B] is halved?", "Multiply the effects. 3 × (½)² = ¾. The new rate is 75% of the old rate, a 25% decrease."],
+  ["Concentration changes over time","How can a graph reveal the order of a reaction?",
+  `<p>The differential rate law describes how fast A disappears now. Its integrated form predicts how much A remains after time t. For the table below, assume −d[A]/dt = k[A]ⁿ with constant k. The subscript 0 means initially, and t means at the time of interest.</p>
+  ${table([["Order","Integrated form","Straight-line plot vs. t","Slope"],["0","[A]ₜ = [A]₀ − kt","[A]","−k"],["1","ln[A]ₜ = ln[A]₀ − kt","ln[A]","−k"],["2","1/[A]ₜ = 1/[A]₀ + kt","1/[A]","+k"]])}
+  <p>Zero order removes the same amount in equal times until depletion. First order removes the same fraction. For second order, halving [A] reduces its disappearance rate to one quarter. Plot all three forms and look for a straight line across the full data range.</p>
+  <h3>Half-life measures a fraction</h3>
+  <div class="equation">First order only · t½ = ln(2)/k ≈ 0.693/k<br>[A]ₜ = [A]₀ × (½)<sup>t/t½</sup></div>
+  <p>Suppose concentrations at 0, 8, 16 and 24 minutes are 0.64, 0.32, 0.16 and 0.08 M. Each interval halves the amount, supporting first-order behavior. The half-life is 8 min and k = 0.693/8 = 0.0866 min⁻¹. After 32 min the concentration is 0.040 M.</p>
+  <p>For a time that is not a whole number of half-lives, use t = ln([A]₀/[A]ₜ)/k. Use the natural logarithm and match the time unit in k.</p>`,
+  "A graph of 1/[A] against seconds is linear with slope +0.25 M⁻¹ s⁻¹. If [A]₀ = 0.50 M, what remains at 8 s?", "The linear reciprocal plot indicates second order. 1/[A]ₜ = 1/0.50 + 0.25 × 8 = 4 M⁻¹. Take the reciprocal to get 0.25 M."],
+  ["Elementary reactions","When can you use coefficients as rate-law exponents?",
+  `<p>An elementary step describes one molecular event. Its molecularity counts the reactant particles involved in that event. For an elementary forward step, the number of particles of each reactant supplies its rate-law exponent.</p>
+  ${table([["Elementary event","Molecularity","Event rate"],["A → products","Unimolecular","k[A]"],["A + B → products","Bimolecular","k[A][B]"],["2A → products","Bimolecular","k[A]²"]])}
+  <p>For A + B, doubling the number of A particles doubles the possible A–B pairs at fixed B. For 2A, doubling [A] increases possible pairs by about a factor of four in a large sample. Simultaneous encounters among three suitably oriented particles are rare.</p>
+  <h3>Test a proposed single step</h3>
+  <p>Suppose 2NO + O₂ → 2NO₂ is the overall equation. A proposed one-step event would require three molecules to meet and would predict k[NO]²[O₂]. Even if that law matches measurements, several simpler steps could give the same law. Topic 5.9 shows how.</p>
+  <p>For 2A → P, each event consumes two A. If the event rate is k[A]², then A disappears at 2k[A]². The factor of two affects the numerical rate while the order stays two.</p>`,
+  "For elementary A + B ⇌ C, what are the two one-way rates?", "Forward rate = kf[A][B]. Reverse rate = kr[C]. Each direction uses its own reactants. At equilibrium these two rates match."],
+  ["Collision theory","Why do some collisions produce products while others leave the molecules unchanged?",
+  `<p>For a collision to produce products, the particles must approach in a suitable orientation and have enough energy along the reaction pathway to reach the transition state. A collision at the wrong end of a molecule can fail even when the particles move quickly.</p>
+  <h3>Separate frequency from success</h3>
+  <ul><li><b>Higher concentration</b> puts more possible partners in a given volume. At fixed temperature this usually increases collision frequency for a reactant with positive order.</li><li><b>More exposed surface</b> gives particles more accessible sites on a solid. The same mass of powder usually reacts faster than one large piece when surface contact limits the rate.</li><li><b>Higher temperature</b> increases average kinetic energy. More collisions can cross the activation barrier, increasing k for an ordinary activated step.</li><li><b>A catalyst</b> changes the pathway, often reducing the energy needed for a successful event.</li></ul>
+  <h3>Read an energy distribution</h3>
+  <p>Put particle energy on the horizontal axis and relative population density on the vertical axis. Mark the threshold Eₐ. The area to its right represents the fraction above the threshold in this model. Heating broadens the distribution and increases that area. The threshold stays in place for the same pathway.</p>
+  <label for="temperature">Explore the energy distribution · <output id="kelvin">300</output> K</label>
+  <input style="width:100%;accent-color:#14624e" type="range" id="temperature" min="250" max="600" step="10" value="300">
+  <svg viewBox="0 0 360 175" role="img" aria-label="Particle energy distribution with the region above the activation threshold shaded">
+  <path id="tail" fill="#f5c657"/><path id="curve" fill="none" stroke="#14624e" stroke-width="3"/>
+  <path d="M12 5V145H350" stroke="currentColor" fill="none"/><path d="M162 20V145" stroke="#a35f14" stroke-dasharray="4 3"/>
+  <g font-size="13"><text x="168" y="17">Eₐ</text><text x="122" y="166">Energy →</text></g></svg>
+  <small>Move the slider. Gold shows the particles above a fixed threshold. The graph shows a model distribution, not a measured rate.</small>
+  <p>Imagine 1,000 collisions per second with 2% energetic enough. That gives 20 candidates. If heating raises the total to 1,100 and the fraction to 6%, there are 66 candidates. Suitable orientation still matters.</p>`,
+  "Why can a powdered solid react faster even if its temperature is unchanged?", "More surface particles are accessible, so productive encounters can occur at more sites. Grinding alone does not supply a lower activation barrier."],
+  ["Reaction energy diagrams","Why can an energy-releasing reaction still need a spark?",
+  `<p>Read the vertical axis as energy and the horizontal axis as progress from reactants to products. Horizontal distance does not measure elapsed time. The peak represents the transition state, a fleeting arrangement in which bonds are changing.</p>
+  ${profiles.single}${energyCaption}
+  <h3>Measure three vertical differences</h3>
+  <ol><li><b>Forward activation energy</b> goes from reactants to the peak. 100 − 40 = 60 kJ/mol.</li><li><b>Reverse activation energy</b> goes from products to the same peak. 100 − 10 = 90 kJ/mol.</li><li><b>Enthalpy change</b> on this enthalpy profile goes from start to finish. ΔH = 10 − 40 = −30 kJ/mol.</li></ol>
+  <div class="equation">ΔH = Eₐ,forward − Eₐ,reverse</div>
+  <p>The products lie lower, so the forward reaction releases heat at constant pressure. A reacting pair still has to climb 60 kJ/mol to reach the transition state. A spark supplies energy to some particles so they can start the process.</p>`,
+  "For a single step, Eₐ forward is 75 kJ/mol and ΔH is +20 kJ/mol. What is the reverse barrier?", "75 − 20 = 55 kJ/mol. The products start 20 kJ/mol higher, leaving a shorter climb to the same peak."],
+  ["Reaction mechanisms","How do individual molecular events add up to a balanced reaction?",
+  `<p>A mechanism is a proposed sequence of elementary steps. The overall equation records what is consumed and produced after the entire sequence. It can hide short-lived species that matter to the rate.</p>
+  <div class="equation">1. NO₂ + NO₂ → NO₃ + NO<br>2. NO₃ + CO → NO₂ + CO₂</div>
+  <h3>Add first, then cancel</h3>
+  <p>Write every reactant on the left and every product on the right. NO₃ appears once on each side and cancels. Two NO₂ enter step 1, but one returns in step 2. Only one NO₂ is consumed overall.</p>
+  <div class="equation">Net · NO₂ + CO → NO + CO₂</div>
+  <p><b>Intermediate.</b> NO₃ is made in one step and consumed later. It occupies a local energy minimum and may briefly accumulate. A transition state occupies a peak and cannot be collected as a stable sample.</p>
+  <p><b>Catalyst.</b> A catalyst enters a step and returns later with no net consumption. NO₂ here is a net reactant because less comes back than went in. Check amounts before labeling a species.</p>
+  <h3>Evaluate the proposal</h3>
+  <p>Check conservation of atoms and charge in each step, then check the net equation. Finally compare the predicted rate law with data. A matching net equation alone leaves the sequence uncertain.</p>`,
+  "In A + X → Y followed by Y + B → C + X, identify X and Y.", "X is consumed and regenerated, so it acts as a catalyst. Y is formed and consumed, so it is an intermediate. The overall reaction is A + B → C."],
+  ["Rate laws from mechanisms","How can a net reactant have zero order?",
+  `<p>When the first elementary step is much slower than the later steps, it controls how quickly new material enters the sequence. The fast steps use the intermediate almost as soon as it forms. Under these conditions, the overall reaction rate follows the slow step.</p>
+  <div class="equation">Slow · NO₂ + NO₂ → NO₃ + NO<br>Fast · NO₃ + CO → NO₂ + CO₂</div>
+  <ol><li>Identify the reactants in the slow event. Two NO₂ molecules must collide.</li><li>Write its elementary law, rate = k[NO₂]².</li><li>Check the prediction. Doubling [NO₂] should multiply rate by four. Doubling [CO] alone should have little effect while the second step stays fast.</li></ol>
+  <h3>Compare competing explanations</h3>
+  <p>A single elementary NO₂ + CO → NO + CO₂ event predicts k[NO₂][CO]. The two proposals have the same net reaction. Varying CO while holding NO₂ and temperature fixed can distinguish their predictions.</p>
+  <p>If CO becomes so scarce that step 2 slows substantially, the original approximation can fail. If the slow step contains an intermediate, express that intermediate in measurable quantities before comparing the law with initial-rate data.</p>`,
+  "Tripling [NO₂] multiplies the rate by nine. Does this observation establish the two-step mechanism uniquely?", "It supports second order in NO₂ under the tested conditions. Other mechanisms can yield that same dependence. Vary CO separately to test another prediction."],
+  ["Pre-equilibrium approximation","How do you remove an intermediate from a proposed rate law?",
+  `<p>A fast reversible step can approach equilibrium before a later slow step removes much intermediate. The forward and reverse rates of the fast step are then approximately equal. The whole reaction can still be making product.</p>
+  <div class="equation">Fast · 2NO ⇌ N₂O₂<br>Slow · N₂O₂ + O₂ → 2NO₂</div>
+  <h3>Derive the observed law</h3>
+  <ol><li>Start with the slow step. Rate = k₂[N₂O₂][O₂]. The intermediate N₂O₂ is generally hard to measure.</li><li>Write both fast rates. Formation is k₁[NO]² and dissociation is k₋₁[N₂O₂].</li><li>Set these approximately equal and isolate the intermediate. [N₂O₂] ≈ (k₁/k₋₁)[NO]².</li><li>Substitute into the slow rate and combine constants.</li></ol>
+  <div class="equation">Rate ≈ k₂(k₁/k₋₁)[NO]²[O₂]<br>k<sub>observed</sub> = k₂k₁/k₋₁</div>
+  <p>Two simpler steps reproduce the third-order law from 5.4. The squared NO dependence comes from forming the intermediate. The slow collision itself involves only two particles.</p>
+  <h3>Check the assumption</h3>
+  <p>The intermediate should usually dissociate back to NO much faster than O₂ consumes it. If product formation drains N₂O₂ too quickly, the fast pair cannot maintain its equilibrium ratio and this substitution loses accuracy.</p>`,
+  "If [NO] doubles and [O₂] triples at fixed temperature, how does the predicted rate change?", "The factor is 2² × 3 = 12. The square applies only to NO."],
+  ["Multistep reaction diagrams","Does the tallest peak always identify the largest barrier?",
+  `<p>Count the peaks to find elementary steps. Each peak marks a transition state. A valley between two peaks represents an intermediate. The initial and final levels are the reactants and products.</p>
+  ${profiles.double}${energyCaption}
+  <h3>Start each climb at its own valley</h3>
+  ${table([["Forward step","Start","Peak","Barrier (kJ/mol)"],[1,20,80,"80 − 20 = 60"],[2,50,95,"95 − 50 = 45"]])}
+  <p>The second peak is higher on the page, but its climb starts at 50. Step 1 has the larger local activation energy. With comparable pre-exponential factors, this suggests a smaller forward rate constant for step 1. Actual rates also depend on concentrations and reverse reactions.</p>
+  <p>For the first step, ΔH₁ = 50 − 20 = +30 kJ/mol. For the second, ΔH₂ = 10 − 50 = −40 kJ/mol. Adding gives −10 kJ/mol, exactly the difference between the endpoints. Adding the two activation barriers would have no such meaning.</p>`,
+  "Reading from right to left, what is the first reverse barrier?", "Start at the product level of 10 and climb to 95. That makes 85 kJ/mol. The next reverse climb is 80 − 50 = 30 kJ/mol."],
+  ["Catalysts","How can a reaction reach equilibrium sooner yet give the same equilibrium mixture?",
+  `<p>A catalyst participates in a reaction and is regenerated. It can bind a reactant, bring partners together in a useful orientation, or stabilize a transition state. These interactions provide a different route with more accessible barriers.</p>
+  <div class="equation">1. A + X → AX<br>2. AX + B → AB + X<br>Net · A + B → AB</div>
+  <p>X is the catalyst. AX is an intermediate. Some X can temporarily be bound in AX, so the free concentration of X can change during a cycle. The completed cycle returns X.</p>
+  <h3>Compare two pathways</h3>
+  <p>Imagine one uncatalyzed peak at 100 kJ/mol and a simplified alternative peak at 70. Both begin at 40 and end at 10 kJ/mol.</p>
+  ${table([["Path","Forward Eₐ","Reverse Eₐ","ΔH"],["Original","60","90","−30"],["Catalyzed","30","60","−30"]])}
+  <p>All entries are in kJ/mol. Both directions become faster. The endpoints stay fixed, so ΔH and ΔG° are unchanged. Because ΔG° = −RT ln K, the equilibrium constant at the same temperature is unchanged too.</p>
+  <h3>Recognize catalysts in context</h3>
+  <p>A homogeneous catalyst shares a phase with the reactants. A heterogeneous catalyst works across a phase boundary, such as gas molecules binding to a metal surface. More exposed active sites can increase the rate until another factor limits it.</p>`,
+  "What happens when a catalyst is added to a system already at equilibrium at fixed temperature?", "Both one-way rates can increase together. They remain equal, so there is no net shift in the equilibrium composition in the usual idealized model."]
+];
+function displayGuide(topic) {
+  const [title, lead, body, question, answer] = kinetics[topic];
+  const menu = kinetics.map(([name],i) =>
+    '<option value="'+i+'">5.'+(i+1)+' · '+name+'</option>').join('');
+  const forward = topic === kinetics.length-1 ? '<a href="#chemistry">Take the unit quiz →</a>' :
+    '<a href="#kinetics-5.'+(topic+2)+'">Next lesson →</a>';
+  get('guide').innerHTML = `<div class="lessonBar">
+    <select id="topicMenu" aria-label="Kinetics topic">${menu}</select>
+    <a href="#chemistry">Full unit quiz</a></div>
+    <article><strong>UNIT 5 · LESSON ${topic+1} OF 11</strong>
+    <h2>${title}</h2><p class="lead">${lead}</p>${body}
+    <details><summary>Check your understanding · ${question}</summary><p>${answer}</p></details>
+    <footer>${topic ? '<a href="#kinetics-5.'+topic+'">← Previous</a>' : ''}${forward}</footer>
+    <p><small>Course outline · <a href="https://apcentral.collegeboard.org/media/pdf/ap-chemistry-course-and-exam-description.pdf#page=99" target="_blank" rel="noopener">College Board AP Chemistry, Unit 5</a></small></p></article>
+    <h2>Practice this topic</h2>`;
+  get('topicMenu').value = topic;
+  if (topic === 4) {
+    const slider = get('temperature');
+    slider.oninput = () => {
+      const scale = Number(slider.value)/300;
+      get('kelvin').textContent = slider.value;
+      const points = [];
+      for (let pixel = 0; pixel <= 338; pixel++) {
+        const energy = pixel / (50 * scale);
+        const density = Math.sqrt(energy) * Math.exp(-energy) / scale;
+        points.push((pixel + 12) + ',' + (145 - 250 * density));
+      }
+      get('curve').setAttribute('d', 'M' + points.join(' L'));
+      get('tail').setAttribute('d', 'M162,145 L' + points.slice(150).join(' L') + ' L350,145 Z');
+    };
+    slider.oninput();
+  }
+  get('topicMenu').onchange = event => {
+    location.hash = 'kinetics-5.' + (Number(event.target.value)+1);
+  };
+}
 const subjects = {english, math, science, chemistry};
+let studyTopic = -1;
 let subject, sets;
 const lesson = get('lesson');
 const next = get('next');
 function selectSubject() {
   const hash = location.hash.slice(1);
-  subject = Object.hasOwn(subjects, hash) ? hash : 'english';
+  const match = /^kinetics-5\.(10|11|[1-9])$/.exec(hash);
+  studyTopic = match ? Number(match[1])-1 : -1;
+  subject = match ? 'chemistry' : Object.hasOwn(subjects, hash) ? hash : 'english';
   sets = subjects[subject];
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + subject) {
@@ -300,12 +464,22 @@ function selectSubject() {
   get('context').textContent = {english:'PASSAGE', math:'PROBLEM', science:'STUDY', chemistry:'UNIT'}[subject];
   lesson.replaceChildren();
   sets.forEach(([name], i) => lesson.add(new Option(name, i)));
+  get('guide').hidden = !match;
+  lesson.hidden = !!match;
+  get('bar').hidden = !!match;
+  if (match) {
+    document.title = get('heading').textContent = 'AP Chemistry · Kinetics';
+    displayGuide(studyTopic);
+  }
   start();
+  window.scrollTo(0,0);
 }
 let questions, queue, index, correct, misses, review, key, best;
 function start(retry = false) {
   questions = sets[lesson.value][2];
   queue = retry ? misses : questions.map((_, i) => i);
+  get('studyLink').hidden = subject !== 'chemistry' || lesson.selectedIndex !== 0 || studyTopic >= 0;
+  if (studyTopic >= 0) queue = [studyTopic];
   review = retry;
   misses = [];
   index = correct = 0;
@@ -316,7 +490,7 @@ function start(retry = false) {
 }
 function update() {
   get('score').textContent = correct + ' correct';
-  get('best').textContent = 'Set best · ' + best + '/' + questions.length;
+  get('best').textContent = studyTopic >= 0 ? 'Practice only' : 'Set best · ' + best + '/' + questions.length;
 }
 function render() {
   const [name, passage] = sets[lesson.value];
@@ -350,7 +524,7 @@ function render() {
       }
       get('bar').value = index+1;
       const done = index+1 === queue.length;
-      if (done && !review) {
+      if (done && !review && studyTopic < 0) {
         best = Math.max(best, correct);
         try { localStorage.setItem(key, best) } catch {}
       }
@@ -361,6 +535,10 @@ function render() {
       next.textContent = !done ? 'Next →' : misses.length ? 'Retry missed' :
         lesson.selectedIndex === sets.length-1 ? 'Back to first set' : 'Next set →';
       next.onclick = () => {
+        if (studyTopic >= 0 && !misses.length) {
+          location.hash = studyTopic === kinetics.length-1 ? 'chemistry' : 'kinetics-5.' + (studyTopic+2);
+          return;
+        }
         if (!done) {
           index++;
           render();
@@ -371,6 +549,9 @@ function render() {
         }
         get('story').scrollIntoView({block:'nearest'});
       };
+      if (studyTopic >= 0 && !misses.length) {
+        next.textContent = studyTopic === kinetics.length-1 ? 'Full quiz →' : 'Next lesson →';
+      }
     };
   });
 }
